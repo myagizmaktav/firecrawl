@@ -1,9 +1,9 @@
 import type { Meta } from "../..";
 import escapeHtml from "escape-html";
-import PdfParse from "pdf-parse";
 import { readFile } from "node:fs/promises";
 import type { LogMeta } from "../../../../lib/json-types";
 import type { PDFProcessorResult } from "./types";
+import { runPdfParseIsolated } from "./pdfParseIsolated";
 
 // pdf-parse walks every page the file declares; a tiny file can declare
 // billions. Cap the walk when the request sets no maxPages of its own.
@@ -33,7 +33,11 @@ export async function scrapePDFWithParsePDF(
     // the same memory (no copy) turns that clone into `new Uint8Array(...)`,
     // which owns its ArrayBuffer.
     const bytes = new Uint8Array(file.buffer, file.byteOffset, file.byteLength);
-    const result = await PdfParse(bytes, { max });
+    const result = await runPdfParseIsolated(
+      bytes,
+      { max },
+      meta.abort?.scrapeTimeout(),
+    );
     const durationMs = Date.now() - startedAt;
     const escaped = escapeHtml(result.text);
 

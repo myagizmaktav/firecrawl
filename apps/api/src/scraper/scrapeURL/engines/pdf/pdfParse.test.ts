@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   pdfParse: vi.fn(),
 }));
 
-vi.mock("pdf-parse", () => ({ default: mocks.pdfParse }));
+vi.mock("./pdfParseIsolated", () => ({ runPdfParseIsolated: mocks.pdfParse }));
 
 import { PDF_PARSE_MAX_PAGES, scrapePDFWithParsePDF } from "./pdfParse";
 
